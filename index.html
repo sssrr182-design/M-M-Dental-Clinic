@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>M&M Dental Clinic - المواعيد</title>
+<meta name="claude:search" content="نموذج مبدئي لحجز مواعيد M&M Dental Clinic بفرعيها الشروق والزهراء. يسجل المريض ويقترح الميعاد حسب أيام الدكتور والفاصل بين الزيارات، ويعرض قائمة كل يوم. Clinic appointment booking prototype.">
+
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#14303d;--mute:#5a7280;--line:#cfdce3;--acc:#0b6e8a;--on:#fff;--warn:#a4530a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c23;--card:#172a33;--ink:#e3eef3;--mute:#94adba;--line:#2b434f;--acc:#5cc4df;--on:#06222b;--warn:#f0ad6a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1c23;--card:#172a33;--ink:#e3eef3;--mute:#94adba;--line:#2b434f;--acc:#5cc4df;--on:#06222b;--warn:#f0ad6a;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Cairo,Tahoma,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:24px;margin:0}
+h2{font-size:17px;margin:18px 0 8px}
+nav,.row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}
+button.on,.go{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+label input,label select{display:block;width:100%}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.week button{padding:6px 0;line-height:1.3;font-size:12px}
+.week b{display:block;font-size:20px}
+.item{display:flex;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px;align-items:center}
+.time{font-weight:800;color:var(--acc);min-width:72px}
+.grow{flex:1;min-width:170px}.item{flex-wrap:wrap}
+small{color:var(--mute);display:block}
+.wa{color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:8px 12px;text-decoration:none;font-weight:600}
+.msg{color:var(--warn);font-weight:600;min-height:1.6em}
+[hidden]{display:none!important}
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b6e8a"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main>
+<h1 dir="ltr" style="text-align:right">M&amp;M Dental Clinic</h1>
+<small>دفتر الحجوزات</small>
+<nav id="nav"><button data-t="day" class="on">مين جاي</button><button data-t="book">حجز جديد</button><button data-t="docs">الدكاترة</button><button data-t="calls">مكالمات بكرة</button><button data-t="wait">قايمة الانتظار</button><button data-t="rep">تقرير شهري</button></nav>
+<div class="row"><select id="branch" aria-label="الفرع"><option value="فرع ١">فرع الشروق</option><option value="فرع ٢">فرع الزهراء - مدينة نصر</option></select></div>
+
+<section id="day"><div class="week" id="week"></div><h2 id="title"></h2><div id="list"></div><div class="row"><button class="go" id="all">انسخي مواعيد اليوم</button></div><p class="msg" id="cmsg"></p><textarea id="txt" rows="12" style="width:100%;font:inherit;color:var(--ink);background:var(--card)" hidden readonly></textarea><h2>المفروض يرجعوا في اليوم ده</h2><div id="due"></div></section>
+
+<section id="book" hidden>
+<label>اسم المريض<input id="name"></label>
+<label>رقم الموبايل<input id="phone" inputmode="tel"></label>
+<label>نوع الدفع<select id="pay"><option>تأمين</option><option>كاش</option><option>نقابة</option></select></label>
+<label>اسم شركة التأمين أو النقابة<input id="ins"></label>
+<label>الدكتور<select id="doc"></select></label>
+<label>اليوم اللي المريض عاوزه<input type="date" id="date"></label>
+<p class="msg" id="sug" aria-live="polite"></p>
+<button class="go" id="save">احجز الميعاد</button>
+</section>
+
+<section id="calls" hidden><p class="msg" id="freed"></p><div id="clist"></div></section>
+<section id="wait" hidden><label>اسم المريض<input id="wn"></label><label>رقم الموبايل<input id="wp" inputmode="tel"></label><label>الدكتور<select id="wd"></select></label><p class="msg" id="wmsg"></p><button class="go" id="wadd">ضيفي للانتظار</button><h2>المستنيين</h2><div id="wlist"></div></section>
+<section id="rep" hidden><label>الشهر<input type="month" id="month"></label><div id="rbody"></div></section>
+<section id="docs" hidden><h2>نسخة احتياطية</h2><div class="row"><button id="bk">احفظي نسخة</button></div><label>استرجاع نسخة (بيمسح البيانات الحالية)<input type="file" id="rs" accept=".json"></label><p class="msg" id="bmsg"></p>
+<div id="dlist"></div>
+<h2>لوكيشن الفروع</h2><label>رابط فرع الشروق<input id="loc1" dir="ltr"></label><label>رابط فرع الزهراء<input id="loc2" dir="ltr"></label>
+<h2>إضافة دكتور في الفرع المختار</h2>
+<label>اسم الدكتور<input id="dn"></label>
+<div class="row" id="days"></div>
+<div class="row"><label>من<select id="from"></select></label><label>إلى<select id="to"></select></label><input type="hidden" id="slot" value="15"></div>
+<button class="go" id="add">ضيف الدكتور</button>
+<p class="msg" id="dmsg"></p>
+<h2>الفاصل بين زيارات نفس المريض</h2>
+<label>عدد الأيام<input type="number" id="gap" min="0"></label>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>new Date(s+'T12:00'),plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>dt(s).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const digits=s=>s.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');
+const today=iso(new Date());let sel=today,S;
+try{S=JSON.parse(localStorage.getItem('clinic'))}catch(e){}
+if(!S){S={gap:4,docs:[],bk:[]}}
+S.wl=S.wl||[];S.cx=S.cx||[];S.docs.forEach(d=>d.s=15);
+const save=()=>{try{localStorage.setItem('clinic',JSON.stringify(S))}catch(e){}};
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3),hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const h12=t=>(+t.slice(0,2)%12||12)+':'+t.slice(3)+(+t.slice(0,2)<12?' ص':' م');
+function free(d,day,taken=[],len=30){const now=new Date(),min=day==today?now.getHours()*60+now.getMinutes():0;
+ for(let m=mins(d.f);m+len<=mins(d.t);m+=15)if(m>=min&&!S.bk.concat(taken).some(b=>b.doc==d.id&&b.date==day&&m<mins(b.time)+(b.dur||30)&&mins(b.time)<m+len))return hm(m)}
+if(!S.v2){if(S.bk.some(b=>b.phone=='01000000001'))S.bk.push({name:'مريض تجريبي ٣',phone:'01000000003',ins:'كاش',doc:1,date:plus(today,-4),time:'15:00'});S.v2=1;save()}
+function find(){
+ const d=S.docs.find(x=>x.id==$('doc').value),p=digits($('phone').value);if(!d)return{why:'ضيفي دكتور للفرع ده الأول'};
+ let day=$('date').value||today;if(day<today)day=today;
+ const mine=p?S.bk.filter(b=>b.phone==p):[];
+ for(let i=0;i<90;i++,day=plus(day,1)){
+  if(!d.days.includes(dt(day).getDay()))continue;
+  if(mine.some(b=>Math.abs(dt(b.date)-dt(day))/864e5<S.gap-.1))continue;
+  const dur=!mine.length&&$('pay').value=='تأمين'?15:30,time=free(d,day,[],dur);if(time)return{date:day,time,doc:d.id,dur}
+ }
+ return{why:'مفيش ميعاد فاضي خلال ٩٠ يوم'}
+}
+function suggest(){const r=find(),want=$('date').value;$('sug').textContent=r.why||((want&&want!=r.date?'اليوم المطلوب مش متاح. أقرب ميعاد: ':'الميعاد المقترح: ')+nice(r.date)+' الساعة '+h12(r.time)+'، المدة '+r.dur+' دقيقة')}
+function draw(){
+ const b=$('branch').value,docs=S.docs.filter(d=>d.b==b),ids=docs.map(d=>d.id),here=S.bk.filter(x=>ids.includes(x.doc));
+ $('week').innerHTML=[...Array(7)].map((_,i)=>{const s=plus(today,i),n=here.filter(x=>x.date==s).length;return `<button data-d="${s}" class="${s==sel?'on':''}" aria-label="${nice(s)}، ${n} مريض">${DN[dt(s).getDay()]}<b>${n}</b>${dt(s).getDate()}</button>`}).join('');
+ const rows=here.filter(x=>x.date==sel).sort((a,c)=>a.time.localeCompare(c.time));
+ $('title').textContent=nice(sel);
+ $('list').innerHTML=rows.map(x=>`<div class="item"><span class="time">${h12(x.time)}<small>${x.dur||30} دقيقة</small></span><span class="grow"><b>${esc(x.name)}</b>${badge(x)}<small>${esc(x.phone)}، ${esc(x.ins)}، ${esc(docs.find(d=>d.id==x.doc).n)}</small></span>${ap(x)}${wa(x)}<button data-x="${S.bk.indexOf(x)}">إلغاء</button></div>`).join('')||'<p>مفيش حجوزات في اليوم ده.</p>';
+ const last={};S.bk.forEach(x=>{if(!last[x.phone]||x.date>last[x.phone].date)last[x.phone]=x});
+ const taken=[];$('due').innerHTML=Object.values(last).map(x=>{const d=docs.find(d=>d.id==x.doc);
+  if(!d||x.done||x.date>plus(sel,-Math.max(1,S.gap))||!d.days.includes(dt(sel).getDay()))return'';
+  const time=free(d,sel,taken);if(time)taken.push({doc:d.id,date:sel,time});
+  return `<div class="item"><span class="time">${time?h12(time):'مفيش'}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.phone)}، ${esc(d.n)}، آخر زيارة ${nice(x.date)}</small></span>${time?`<button class="go" data-p="${x.phone}" data-time="${time}">أكدي</button>`:''}<button data-p="${x.phone}">خلص علاجه</button></div>`}).join('')||'<p>مفيش حد مستني ميعاد.</p>';
+ const cur=$('doc').value;$('doc').innerHTML=docs.map(d=>`<option value="${d.id}">${esc(d.n)}</option>`).join('');if(ids.includes(+cur))$('doc').value=cur;
+ $('dlist').innerHTML=docs.map(d=>`<div class="item"><span class="grow"><b>${esc(d.n)}</b><small>${d.days.map(i=>DN[i]).join('، ')} من ${h12(d.f)} إلى ${h12(d.t)}</small></span></div>`).join('');
+ $('gap').value=S.gap;extra(docs,ids,here);suggest()
+}
+$('days').innerHTML=DN.map((n,i)=>`<span><input type="checkbox" id="c${i}" value="${i}"> ${n}</span>`).join('');
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;for(const x of $('nav').children){x.className=x.dataset.t==t?'on':'';$(x.dataset.t).hidden=x.dataset.t!=t}draw()};
+$('branch').onchange=draw;
+['doc','date','phone','pay'].forEach(i=>$(i).oninput=suggest);
+$('week').onclick=e=>{const x=e.target.closest('[data-d]');if(x){sel=x.dataset.d;draw()}};
+function wa(x){const d=S.docs.find(d=>d.id==x.doc)||{},loc=(S.loc||{})[d.b];
+ const msg=`أهلاً ${x.name}،\nتم تأكيد حجزك في M&M Dental Clinic\nالدكتور: ${d.n}\nالفرع: ${d.b=='فرع ١'?'الشروق':'الزهراء - مدينة نصر'}\nاليوم: ${nice(x.date)}\nالساعة: ${h12(x.time)}${loc?'\nاللوكيشن: '+loc:''}`;
+ return `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/2${x.phone}?text=${encodeURIComponent(msg)}">رسالة واتساب</a>`}
+const isNew=x=>!S.bk.some(b=>b!==x&&b.phone==x.phone&&(b.date+b.time)<(x.date+x.time));
+const badge=x=>isNew(x)?' <mark style="background:var(--acc);color:var(--on);border-radius:6px;padding:0 8px;font-size:12px">أول مرة</mark>':'';
+function ap(x){return x.ins=='كاش'?'':`<select data-ap="${S.bk.indexOf(x)}" aria-label="موافقة التأمين">${['الموافقة: مطلوبة','الموافقة: اتبعتت','الموافقة: اتقبلت','الموافقة: اترفضت','مش محتاج موافقة'].map(o=>`<option${x.ap==o?' selected':''}>${o}</option>`).join('')}</select>`}
+function cancel(i){const [x]=S.bk.splice(i,1);S.cx.push(x);const w=S.wl.filter(w=>w.doc==x.doc).map(w=>w.name+' ('+w.phone+')');
+ $('freed').textContent='فضي ميعاد '+h12(x.time)+' يوم '+nice(x.date)+(w.length?'. كلمي من الانتظار: '+w.join('، '):'');save();draw();if(w.length)alertBar()}
+function alertBar(){$('title').textContent=$('freed').textContent}
+function extra(docs,ids,here){const tm=plus(today,1),dn=id=>esc((S.docs.find(d=>d.id==id)||{}).n||'');
+ $('clist').innerHTML='<h2>'+nice(tm)+'</h2>'+(here.filter(x=>x.date==tm).sort((a,c)=>a.time.localeCompare(c.time)).map(x=>{const i=S.bk.indexOf(x);return `<div class="item"><span class="time">${h12(x.time)}</span><span class="grow"><b>${esc(x.name)}</b>${badge(x)}<small>${esc(x.phone)}، ${dn(x.doc)}</small></span>${ap(x)}${wa(x)}<button data-c="أكد" data-i="${i}" class="${x.st=='أكد'?'on':''}">أكد</button><button data-c="ما ردش" data-i="${i}" class="${x.st=='ما ردش'?'on':''}">ما ردش</button><button data-x="${i}">اعتذر</button></div>`}).join('')||'<p>مفيش حجوزات بكرة في الفرع ده.</p>');
+ const cur=$('wd').value;$('wd').innerHTML=$('doc').innerHTML;if(ids.includes(+cur))$('wd').value=cur;
+ $('wlist').innerHTML=S.wl.map((w,i)=>ids.includes(w.doc)?`<div class="item"><span class="grow"><b>${esc(w.name)}</b><small>${w.phone}، ${dn(w.doc)}</small></span><button data-b="${i}">احجزيله</button><button data-r="${i}">شيليه</button></div>`:'').join('')||'<p>مفيش حد مستني.</p>';
+ const m=$('month').value,all=S.bk.filter(x=>x.date.startsWith(m)),cx=S.cx.filter(x=>x.date.startsWith(m));
+ $('rbody').innerHTML=['فرع ١','فرع ٢'].map((b,k)=>'<h2>'+(k?'فرع الزهراء':'فرع الشروق')+'</h2>'+S.docs.filter(d=>d.b==b).map(d=>{const a=all.filter(x=>x.doc==d.id),ins=a.filter(x=>x.ins!='كاش');return `<div class="item"><span class="grow"><b>${esc(d.n)}</b><small>حجوزات: ${a.length}، تأمين: ${ins.length}، موافقات اتقبلت: ${ins.filter(x=>x.ap=='الموافقة: اتقبلت').length}، اعتذارات وإلغاءات: ${cx.filter(x=>x.doc==d.id).length}</small></span></div>`}).join('')).join('')}
+$('month').value=today.slice(0,7);$('month').onchange=draw;
+document.querySelector('main').addEventListener('change',e=>{const i=e.target.dataset.ap;if(i!==undefined){S.bk[i].ap=e.target.value;save();draw()}});
+document.querySelector('main').addEventListener('click',e=>{const t=e.target,d=t.dataset;
+ if(d.x!==undefined){if(t.textContent!='متأكدة؟'){t.textContent='متأكدة؟';return}cancel(+d.x)}
+ else if(d.c){S.bk[d.i].st=d.c;save();draw()}
+ else if(d.r!==undefined){S.wl.splice(d.r,1);save();draw()}
+ else if(d.b!==undefined){const w=S.wl[d.b];$('nav').querySelector('[data-t=book]').click();$('name').value=w.name;$('phone').value=w.phone;$('doc').value=w.doc;suggest()}});
+$('wadd').onclick=()=>{const name=$('wn').value.trim(),phone=digits($('wp').value),doc=+$('wd').value;
+ if(!name||phone.length!=11||!doc){$('wmsg').textContent='اكتبي الاسم ورقم من ١١ رقم واختاري الدكتور';return}
+ S.wl.push({name,phone,doc});save();$('wn').value=$('wp').value=$('wmsg').textContent='';draw()};
+$('due').onclick=e=>{const {p,time}=e.target.dataset;if(!p)return;
+ const x=S.bk.filter(b=>b.phone==p).sort((a,c)=>c.date.localeCompare(a.date))[0];
+ if(time){const {name,phone,ins,doc}=x;S.bk.push({name,phone,ins,doc,date:sel,time,dur:30})}else x.done=true;save();draw()};
+$('all').onclick=()=>{let out='مواعيد '+nice(sel)+'\n';
+ for(const [b,label] of [['فرع ١','فرع الشروق'],['فرع ٢','فرع الزهراء - مدينة نصر']]){
+  const ids=S.docs.filter(d=>d.b==b).map(d=>d.id),rows=S.bk.filter(x=>x.date==sel&&ids.includes(x.doc)).sort((a,c)=>a.time.localeCompare(c.time));
+  out+='\n*'+label+'* ('+rows.length+')\n'+(rows.map((x,i)=>(i+1)+'. '+h12(x.time)+' - '+x.name+(isNew(x)?' (أول مرة)':'')+' - '+S.docs.find(d=>d.id==x.doc).n+' - '+x.ins).join('\n')||'مفيش حجوزات')+'\n'}
+ const t=$('txt');t.value=out;t.hidden=false;t.select();
+ const manual=()=>{let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('cmsg').textContent=ok?'اتنسخت':'حددي النص اللي تحت وانسخيه'};
+ if(navigator.clipboard)navigator.clipboard.writeText(out).then(()=>$('cmsg').textContent='اتنسخت',manual);else manual()};
+$('week').addEventListener('click',()=>{$('txt').hidden=true;$('cmsg').textContent=''});
+$('branch').addEventListener('change',()=>$('cmsg').textContent='');
+for(let m=480;m<1440;m+=30)for(const i of ['from','to'])$(i).add(new Option(h12(hm(m)),hm(m)));
+$('from').value='14:00';$('to').value='18:00';
+$('save').onclick=()=>{const name=$('name').value.trim(),phone=digits($('phone').value);
+ if(!name||phone.length!=11){$('sug').textContent='اكتبي الاسم ورقم موبايل من ١١ رقم';return}
+ const r=find();if(r.why){$('sug').textContent=r.why;return}
+ S.bk.push({name,phone,ins:$('pay').value=='كاش'?'كاش':$('ins').value.trim()||$('pay').value,...r});S.wl=S.wl.filter(w=>!(w.phone==phone&&w.doc==r.doc));save();
+ ['name','phone','ins','date'].forEach(i=>$(i).value='');draw();$('sug').textContent='اتحجز لـ '+name+': '+nice(r.date)+' الساعة '+h12(r.time);$('sug').insertAdjacentHTML('beforeend',' '+wa(S.bk[S.bk.length-1]))};
+for(const [i,b] of [['loc1','فرع ١'],['loc2','فرع ٢']]){$(i).value=(S.loc||{})[b]||'';$(i).onchange=()=>{S.loc=S.loc||{};S.loc[b]=$(i).value.trim();save();draw()}}
+$('add').onclick=()=>{const n=$('dn').value.trim(),days=DN.map((_,i)=>i).filter(i=>$('c'+i).checked),f=$('from').value,t=$('to').value,s=+$('slot').value;
+ if(!n||!days.length||!f||!t||f>=t||s<5){$('dmsg').textContent='اكتبي الاسم واختاري الأيام ومواعيد صحيحة';return}
+ S.docs.push({id:Date.now(),n,b:$('branch').value,days,f,t,s});save();$('dn').value='';$('dmsg').textContent='';draw()};
+$('gap').onchange=()=>{S.gap=Math.max(0,+$('gap').value||0);save();draw()};
+draw();
+</script><script>
+document.getElementById('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='clinic-backup-'+today+'.json';a.click()};
+document.getElementById('rs').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.bk)||!Array.isArray(d.docs))throw 0;localStorage.setItem('clinic',JSON.stringify(d));location.reload()}catch(x){document.getElementById('bmsg').textContent='الملف ده مش نسخة احتياطية صحيحة'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
